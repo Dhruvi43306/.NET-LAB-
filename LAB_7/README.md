@@ -35,11 +35,11 @@ The following packages are required for an ASP.NET Core project using Entity Fra
 
 Install the packages if they are not already installed in your project.
 
-## 4. Introduction to Database Constraints
+## 3. Introduction to Database Constraints
 
 Database constraints are rules applied to database tables to control what type of data can be stored and what conditions the stored data must satisfy.
 
-## 4.1. Why Do We Need Database Constraints?
+## 3.1. Why Do We Need Database Constraints?
 
 Imagine a database without constraints.
 
@@ -105,7 +105,7 @@ Both are useful, but application validation should not replace database constrai
 
 ---
 
-# 4.2 Types of Database Constraints
+# 3.2 Types of Database Constraints
 
 The main constraint types are:
 
