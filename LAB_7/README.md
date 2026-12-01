@@ -3,22 +3,142 @@
 ## Unique Indexes, Default Values, Check Constraints, and Migrations
 
 ---
+## 1. Introduction to Database Constraints
 
-## 1. Lab Overview
+Database constraints are rules applied to database tables to control what type of data can be stored and what conditions the stored data must satisfy.
 
-In this lab, we extend the existing **CourseHub** ASP.NET Core application by adding database rules through Entity Framework Core (EF Core).
+## 2. Why Do We Need Database Constraints?
 
-The purpose of these rules is to protect the database from duplicate records and invalid values, even when data is inserted or updated outside the application's user interface.
+Imagine a database without constraints.
 
-This lab covers four tasks:
+Suppose a college application stores user information.
 
-1. Add unique indexes to selected columns and a composite unique index to `Submissions`.
-2. Configure default values for selected properties.
-3. Add check constraints to validate `Credits`, `MaxMarks`, and `Status`.
-4. Create a migration named `InitialCreate` and apply it to the database.
+The following records are inserted:
 
-> **Important:** Use the existing CourseHub project, entity classes, and `CourseHubDbContext`. Do not create a second DbContext or replace your existing relationships. The examples below assume the entity and property names shown in the lab requirement. If your project uses different names, use the actual names from your code.
+| UserId | FullName | Email |
+|---|---|---|
+| 1 | Rahul | rahul@gmail.com |
+| 2 | Priya | priya@gmail.com |
+| 3 | Amit | rahul@gmail.com |
 
+Here, two users have the same email address.
+
+If the application expects every user to have a different email, this creates a data-integrity problem.
+
+Without a database rule, the database may accept the duplicate.
+
+With a unique rule, the database rejects the duplicate.
+
+### Main reasons for using constraints
+
+#### 1. Data Accuracy
+
+Constraints prevent invalid values from entering the database.
+
+Example: Course credits must be between 1 and 6.
+
+A value of 8 is invalid under this requirement.
+
+#### 2. Data Consistency
+
+Constraints ensure that the same business rules are followed whenever data is inserted or updated.
+
+#### 3. Preventing Duplicate Records
+
+Unique rules prevent repeated values or repeated combinations.
+
+#### 4. Maintaining Relationships
+
+Foreign keys ensure that related records refer to existing records.
+
+#### 5. Protecting the Database
+
+Even if application-side validation is missing or bypassed, database constraints provide another layer of protection.
+
+### Important concept: Application Validation vs Database Constraints
+
+Application validation and database constraints are not the same.
+
+**Application validation:**
+- Checks data before sending it to the database.
+- Helps display understandable messages to users.
+- Improves the user experience.
+
+**Database constraints:**
+- Enforce rules inside the database.
+- Protect data regardless of which application or process inserts it.
+- Prevent invalid records from being stored.
+
+Both are useful, but application validation should not replace database constraints.
+
+---
+
+# 3. Understand the Basic Database Concepts First
+
+Before learning individual constraints, understand these terms.
+
+### Database
+
+A database is an organized collection of related information.
+
+Example: CourseHub database.
+
+### Table
+
+A table stores information about a particular entity.
+
+Example: Users table stores user records.
+
+### Row
+
+A row represents one complete record in a table.
+
+Example: One row in Users represents one user.
+
+### Column
+
+A column represents one particular property of the records.
+
+Example: UserId, FullName, Email.
+
+### Primary Key
+
+A column or combination of columns used to identify a record uniquely.
+
+### Foreign Key
+
+A column or combination of columns used to establish a relationship with another table.
+
+### Data Integrity
+
+Data integrity means maintaining the accuracy, validity, and consistency of stored information.
+
+**Remember:**
+
+- Database = Collection of information.
+- Table = Organized storage for a particular entity.
+- Row = One record.
+- Column = One property.
+- Constraint = A rule controlling stored data.
+- Data integrity = The overall correctness and consistency of data.
+
+---
+
+# 4. Types of Database Constraints
+
+The main constraint types are:
+
+1. PRIMARY KEY
+2. FOREIGN KEY
+3. UNIQUE
+4. COMPOSITE UNIQUE
+5. NOT NULL
+6. CHECK
+7. DEFAULT
+
+Each constraint solves a different problem.
+
+---
 
 
 ## 2. Project Files Used in This Lab
@@ -101,6 +221,126 @@ public class CourseHubDbContext : DbContext
 ```
 
 
+## 4.4 COMPOSITE UNIQUE INDEX
+
+This is one of the most important concepts in Lab 7.
+
+### What is a Composite Unique Index?
+
+A composite unique index is a unique index created using two or more columns together.
+
+It ensures that the complete combination of values does not repeat.
+
+It does not necessarily require every individual column to be unique.
+
+### Understand with a real example
+
+Suppose a college has an Assignments table and a Submissions table.
+
+Students can submit assignments.
+
+Consider this Submissions table:
+
+| SubmissionId | AssignmentId | StudentId |
+|---|---|---|
+| 1 | 101 | 5 |
+| 2 | 101 | 6 |
+| 3 | 102 | 5 |
+| 4 | 101 | 5 |
+
+Look at the records.
+
+Row 1:
+- AssignmentId = 101
+- StudentId = 5
+
+Row 4:
+- AssignmentId = 101
+- StudentId = 5
+
+Both records contain the same combination.
+
+This means Student 5 has two submission records for Assignment 101.
+
+If the requirement allows only one submission per student for each assignment, row 4 must be rejected.
+
+### Why can't we use a normal unique index on AssignmentId?
+
+Consider this requirement:
+
+Multiple students must be allowed to submit the same assignment.
+
+For example:
+
+| AssignmentId | StudentId |
+|---|---|
+| 101 | 5 |
+| 101 | 6 |
+| 101 | 7 |
+
+These records are valid.
+
+If AssignmentId alone were unique, the database would reject the second and third students.
+
+That would be incorrect.
+
+### Why can't we use a unique index on StudentId alone?
+
+A student must be allowed to submit different assignments.
+
+For example:
+
+| AssignmentId | StudentId |
+|---|---|
+| 101 | 5 |
+| 102 | 5 |
+| 103 | 5 |
+
+These records are valid.
+
+If StudentId alone were unique, the database would reject the second and third assignments.
+
+That would also be incorrect.
+
+### Correct solution: Combine both columns
+
+The database should check the complete combination:
+
+AssignmentId + StudentId
+
+This allows:
+
+- Different students to submit the same assignment.
+- The same student to submit different assignments.
+- The same student to submit the same assignment only once.
+
+### Visual understanding
+
+| AssignmentId | StudentId | Result |
+|---|---|---|
+| 101 | 5 | Allowed |
+| 101 | 6 | Allowed |
+| 102 | 5 | Allowed |
+| 101 | 5 | Rejected |
+
+The last row repeats an existing pair.
+
+### When should we use a composite unique index?
+
+Use it when the requirement says that a particular combination must be unique.
+
+Real-world examples:
+
+- A student can enroll in a course only once.
+- An employee can belong to a department only once at a given time, depending on the business rule.
+- A user can add a product to a particular shopping cart only once, if the application models cart items that way.
+- A student can submit a particular assignment only once.
+
+**Remember:**
+
+Composite Unique = The complete combination must be unique, not necessarily each individual column.
+
+---
 ## 1.4 Line-by-Line Explanation
 
 ### A. Import Entity Framework Core
@@ -173,9 +413,6 @@ Line-by-line meaning:
 - `.IsUnique()` – marks that index as unique, so duplicate role names are rejected by the database.
 
 **Why do we write it?** A role name such as `Admin` should not be stored multiple times if each role name must identify one role.
-
-
-
 
 
 ```csharp
