@@ -3,11 +3,43 @@
 ## Unique Indexes, Default Values, Check Constraints, and Migrations
 
 ---
-## 1. Introduction to Database Constraints
+## 1. Aim
+
+To configure database constraints using Entity Framework Core Fluent API in the CourseHub application and maintain data integrity by applying unique indexes, composite unique indexes, default values, and check constraints.
+
+To create and apply EF Core migrations so that the configured database rules are reflected in the SQL Server database.
+
+## 2. Objectives
+
+1. Understand the purpose and importance of database constraints.
+2. Configure unique indexes on specific entity properties.
+3. Configure a composite unique index using multiple properties.
+4. Configure default values for database columns.
+5. Configure SQL-based default values using `HasDefaultValueSql()`.
+6. Apply check constraints to restrict invalid database values.
+7. Understand the role of `DbContext` and `OnModelCreating()`.
+8. Create and apply Entity Framework Core migrations.
+9. Verify indexes, default constraints, and check constraints in SQL Server.
+10. Test valid and invalid data to confirm that database rules work correctly.
+
+### Packages Required
+
+The following packages are required for an ASP.NET Core project using Entity Framework Core with SQL Server.
+
+| Package | Purpose |
+|---|---|
+| `Microsoft.EntityFrameworkCore` | Provides the main EF Core functionality. |
+| `Microsoft.EntityFrameworkCore.SqlServer` | Provides SQL Server database support. |
+| `Microsoft.EntityFrameworkCore.Tools` | Provides Package Manager Console migration commands. |
+| `Microsoft.EntityFrameworkCore.Design` | Provides design-time functionality used by EF Core tools. |
+
+Install the packages if they are not already installed in your project.
+
+## 4. Introduction to Database Constraints
 
 Database constraints are rules applied to database tables to control what type of data can be stored and what conditions the stored data must satisfy.
 
-## 2. Why Do We Need Database Constraints?
+## 4.1. Why Do We Need Database Constraints?
 
 Imagine a database without constraints.
 
@@ -73,58 +105,7 @@ Both are useful, but application validation should not replace database constrai
 
 ---
 
-# 3. Understand the Basic Database Concepts First
-
-Before learning individual constraints, understand these terms.
-
-### Database
-
-A database is an organized collection of related information.
-
-Example: CourseHub database.
-
-### Table
-
-A table stores information about a particular entity.
-
-Example: Users table stores user records.
-
-### Row
-
-A row represents one complete record in a table.
-
-Example: One row in Users represents one user.
-
-### Column
-
-A column represents one particular property of the records.
-
-Example: UserId, FullName, Email.
-
-### Primary Key
-
-A column or combination of columns used to identify a record uniquely.
-
-### Foreign Key
-
-A column or combination of columns used to establish a relationship with another table.
-
-### Data Integrity
-
-Data integrity means maintaining the accuracy, validity, and consistency of stored information.
-
-**Remember:**
-
-- Database = Collection of information.
-- Table = Organized storage for a particular entity.
-- Row = One record.
-- Column = One property.
-- Constraint = A rule controlling stored data.
-- Data integrity = The overall correctness and consistency of data.
-
----
-
-# 4. Types of Database Constraints
+# 4.2 Types of Database Constraints
 
 The main constraint types are:
 
@@ -221,7 +202,7 @@ public class CourseHubDbContext : DbContext
 ```
 
 
-## 4.4 COMPOSITE UNIQUE INDEX
+## 1.4 COMPOSITE UNIQUE INDEX
 
 This is one of the most important concepts in Lab 7.
 
@@ -341,7 +322,7 @@ Real-world examples:
 Composite Unique = The complete combination must be unique, not necessarily each individual column.
 
 ---
-## 1.4 Line-by-Line Explanation
+## 1.5 Line-by-Line Explanation
 
 ### A. Import Entity Framework Core
 
@@ -534,36 +515,8 @@ modelBuilder.Entity<Assignment>()
 
 **Why do we write it?** It gives a new assignment a default maximum mark of 100 when no value is supplied.
 
-### E. Configure CreatedAt using SQL
 
-```csharp
-modelBuilder.Entity<Assignment>()
-    .Property(x => x.CreatedAt)
-    .HasDefaultValueSql("GETUTCDATE()");
-```
 
-- `.Entity<Assignment>()` selects the entity that contains `CreatedAt`.
-- `.Property(x => x.CreatedAt)` selects the date/time property.
-- `.HasDefaultValueSql(...)` tells EF Core that the default is a SQL expression, not a fixed C# value.
-- `"GETUTCDATE()"` is a SQL Server function that returns the current UTC date and time.
-
-**Why do we write it?** The database can automatically record the UTC creation time when a row is inserted without a `CreatedAt` value.
-
-**Important:** `GETUTCDATE()` is SQL Server-specific. This example is intended for a SQL Server database.
-
-### F. Configure Status
-
-```csharp
-modelBuilder.Entity<Submission>()
-    .Property(x => x.Status)
-    .HasDefaultValue("Submitted");
-```
-
-- `.Entity<Submission>()` selects the `Submission` entity.
-- `.Property(x => x.Status)` selects the submission status.
-- `.HasDefaultValue("Submitted")` sets the default text value to `Submitted`.
-
-**Why do we write it?** A newly created submission should start with the status `Submitted` if the insert does not provide another status.
 
 ## 2.5 Difference Between HasDefaultValue and HasDefaultValueSql
 
@@ -609,17 +562,6 @@ modelBuilder.Entity<Course>()
         "CK_Courses_Credits",
         "[Credits] BETWEEN 1 AND 6"));
 
-// Check constraint: MaxMarks must be greater than 0
-modelBuilder.Entity<Assignment>()
-    .ToTable(table => table.HasCheckConstraint(
-        "CK_Assignments_MaxMarks",
-        "[MaxMarks] > 0"));
-
-// Check constraint: Status must be Submitted, Graded, or Late
-modelBuilder.Entity<Submission>()
-    .ToTable(table => table.HasCheckConstraint(
-        "CK_Submissions_Status",
-        "[Status] IN ('Submitted', 'Graded', 'Late')"));
 ```
 
 > If an entity already has a `ToTable(...)` configuration, add the check constraint to that existing table mapping rather than creating a conflicting second table mapping. Keep the actual table names used by your project.
@@ -791,121 +733,6 @@ dotnet ef database update
 ```
 
 Use either the Package Manager Console commands or the .NET CLI commands. You do not need to run both sets.
-
----
-
-# 5. Verify the Database
-
-After applying the migration, open SQL Server Management Studio (SSMS) and connect to the database used by CourseHub.
-
-The following queries help confirm that the indexes and constraints were created.
-
-## 5.1 Verify Indexes
-
-```sql
-EXEC sp_helpindex 'Roles';
-EXEC sp_helpindex 'Users';
-EXEC sp_helpindex 'Courses';
-EXEC sp_helpindex 'Submissions';
-```
-
-**Explanation:**
-
-- `EXEC` runs a SQL Server stored procedure.
-- `sp_helpindex` displays index information for the specified table.
-- Each table name identifies the table whose indexes you want to inspect.
-
-Check that the required unique indexes are present. The composite index should contain both `AssignmentId` and `StudentId`.
-
-## 5.2 Verify Check Constraints
-
-```sql
-SELECT
-    name,
-    definition
-FROM sys.check_constraints
-ORDER BY name;
-```
-
-**Explanation:**
-
-- `SELECT` chooses the columns to display.
-- `name` returns the check constraint's name.
-- `definition` returns the SQL condition enforced by the constraint.
-- `FROM sys.check_constraints` reads SQL Server's system catalog view containing check constraints.
-- `ORDER BY name` sorts the results by constraint name.
-
-Look for:
-
-- `CK_Courses_Credits`
-- `CK_Assignments_MaxMarks`
-- `CK_Submissions_Status`
-
-## 5.3 Verify Default Constraints
-
-```sql
-SELECT
-    t.name AS TableName,
-    c.name AS ColumnName,
-    dc.name AS DefaultConstraintName,
-    dc.definition AS DefaultValue
-FROM sys.default_constraints AS dc
-INNER JOIN sys.columns AS c
-    ON dc.parent_object_id = c.object_id
-   AND dc.parent_column_id = c.column_id
-INNER JOIN sys.tables AS t
-    ON t.object_id = dc.parent_object_id
-ORDER BY t.name, c.name;
-```
-
-**Explanation:**
-
-- `sys.default_constraints` contains SQL Server default-constraint information.
-- `sys.columns` contains information about table columns.
-- `sys.tables` contains information about database tables.
-- The first `INNER JOIN` matches a default constraint to the column it belongs to.
-- The second `INNER JOIN` matches that column to its table.
-- `AS TableName`, `AS ColumnName`, and the other aliases give the output columns readable names.
-- `ORDER BY` sorts the output by table and column.
-
-Check that the configured defaults appear for the properties that exist in your model.
-
----
-
-# 6. Test the Database Rules
-
-Run tests only against a development or test database. Use valid foreign-key values and provide all other required columns when testing inserts.
-
-## 6.1 Test Unique Indexes
-
-Try to insert two records with the same `RoleName`. The second insert should fail.
-
-Repeat the test with:
-
-- The same `Email` in two user records.
-- The same `CourseCode` in two course records.
-- The same `AssignmentId` and `StudentId` pair in two submission records.
-
-For the composite index, changing either `AssignmentId` or `StudentId` makes a different pair. The database only rejects a repeated pair.
-
-## 6.2 Test Check Constraints
-
-Try inserting or updating these invalid values:
-
-| Table | Property | Invalid value | Expected result |
-|---|---|---:|---|
-| Courses | Credits | 0 | Rejected |
-| Courses | Credits | 7 | Rejected |
-| Assignments | MaxMarks | 0 | Rejected |
-| Submissions | Status | `Pending` | Rejected |
-
-Also test valid values such as `Credits = 3`, `MaxMarks = 100`, and `Status = 'Submitted'`. These should satisfy the check constraints.
-
-## 6.3 Test Default Values
-
-Insert a record while omitting a column that has a configured default. Then query the inserted record and confirm that SQL Server supplied the default value.
-
-Remember: a database default normally applies when the insert omits the column or explicitly uses `DEFAULT`. It does not automatically replace an explicitly supplied `NULL`.
 
 ---
 
