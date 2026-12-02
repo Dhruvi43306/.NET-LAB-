@@ -133,7 +133,7 @@ In Visual Studio:
 Run the following EF Core commands in Package Manager Console to create the migration file and apply the changes to the database:
 
 ```powershell
-//Command: Add-Miagration [MigrationName]
+//Command: Add-Migration [MigrationName]
 Add-Migration InitialCreate
 Update-Database
 ```
