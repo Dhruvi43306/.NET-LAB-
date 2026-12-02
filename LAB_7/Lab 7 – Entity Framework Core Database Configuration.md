@@ -167,23 +167,6 @@ flowchart TD
     style C fill:#fee2e2,stroke:#dc2626,color:#991b1b
 ```
 
-### Example: Up() and Down() Execution Flow
-
-```mermaid
-flowchart TD
-    A["Create Migration"] --> B["UP() Method"]
-    B --> C["Apply Changes to Database"]
-    C --> D["Unique Index Created"]
-    D --> E["Database Updated"]
-
-    E --> F["Rollback Migration"]
-    F --> G["DOWN() Method"]
-    G --> H["Undo Database Changes"]
-    H --> I["Unique Index Removed"]
-    I --> J["Previous Database State"]
-
-    style B fill:#d1fae5,stroke:#059669,color:#065f46
-    style G fill:#fee2e2,stroke:#dc2626,color:#991b1b
 ```
 
 ### Difference Between Up() and Down()
