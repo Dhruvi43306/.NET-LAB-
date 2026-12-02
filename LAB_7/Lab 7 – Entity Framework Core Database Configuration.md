@@ -134,6 +134,7 @@ public class CourseHubDbContext : DbContext
 ```
 HasDefaultValue() → You directly provide the default value.
 HasDefaultValueSql() → You provide an SQL expression that the database executes to generate the default value
+
 ---
 ## 6. Migrations
 
