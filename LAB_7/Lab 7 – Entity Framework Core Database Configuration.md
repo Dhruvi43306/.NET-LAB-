@@ -150,25 +150,3 @@ dotnet ef database update
 ```
 
 Use either the Package Manager Console commands or the .NET CLI commands. You do not need to run both sets.
-
----
-
-# 7. Important Concepts for Lab 7
-
-| Concept | Meaning |
-|---|---|
-| Index | A database structure that helps locate records efficiently. |
-| Unique index | An index that also prevents duplicate indexed values. |
-| Composite index | An index containing more than one column. |
-| Default value | A value the database supplies when an insert omits the column or requests `DEFAULT`. |
-| Check constraint | A database rule that validates values during inserts and updates. |
-| DbContext | EF Core class that represents a session with the database. |
-| ModelBuilder | EF Core API used to configure entities and database rules. |
-| Migration | A versioned set of schema changes generated from the EF Core model. |
-| `Up()` | Migration method that applies the schema changes. |
-| `Down()` | Migration method that reverses the schema changes. |
-| `Update-Database` | Package Manager Console command that applies pending migrations. |
-
----
-
-**End of Lab 7**
