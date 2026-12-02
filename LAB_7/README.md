@@ -58,29 +58,6 @@ Imagine a database without constraints. For ex. Suppose a college application st
 | *Not Null* | Ensures mandatory fields always contain data. | entity.Property(u => u.Username).IsRequired(); |
 | *Check* | Enforces custom SQL boolean expressions. | entity.ToTable(t => t.HasCheckConstraint("CK_Price", "[Price] >= 0")); |
 ---
-
-
-## 2. Project Files Used in This Lab
-
-The relevant files will usually be arranged like this:
-
-```text
-CourseHub/
-├── Data/
-│   └── CourseHubDbContext.cs
-├── Models/
-│   ├── Role.cs
-│   ├── User.cs
-│   ├── Course.cs
-│   ├── Assignment.cs
-│   └── Submission.cs
-├── Migrations/
-├── appsettings.json
-└── Program.cs
-```
-
-Your actual folder names may be different. The main file for this lab is `CourseHubDbContext.cs`, because EF Core model rules are configured in its `OnModelCreating()` method.
-
 ---
 ## 1.3  C# Code
 
