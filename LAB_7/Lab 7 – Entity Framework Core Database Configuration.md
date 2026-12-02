@@ -139,6 +139,22 @@ Update-Database
 ```
 
 Follow your instructor's required migration naming if the lab environment already contains an earlier migration.
+flowchart TD
+    A["EF Core Migration"] --> B["Up() Method"]
+    A --> C["Down() Method"]
+
+    B --> D["Apply Database Changes"]
+    D --> E["Create Unique Index"]
+    D --> F["Add Column"]
+    D --> G["Add Constraint"]
+
+    C --> H["Undo Database Changes"]
+    H --> I["Drop Unique Index"]
+    H --> J["Remove Column"]
+    H --> K["Remove Constraint"]
+
+    style B fill:#d1fae5,stroke:#059669,color:#065f46
+    style C fill:#fee2e2,stroke:#dc2626,color:#991b1b
 
 ## .NET CLI Alternative
 
