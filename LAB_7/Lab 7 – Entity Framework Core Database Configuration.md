@@ -138,7 +138,17 @@ Add-Migration InitialCreate
 Update-Database
 ```
 
-Follow your instructor's required migration naming if the lab environment already contains an earlier migration.
+
+### 6.1 Up() and Down() Methods in EF Core Migration
+
+Every EF Core migration contains two important methods:
+
+1. **Up() Method:** Applies changes to the database.
+2. **Down() Method:** Reverses the changes made by the Up() method.
+
+### Migration Flowchart
+
+```mermaid
 flowchart TD
     A["EF Core Migration"] --> B["Up() Method"]
     A --> C["Down() Method"]
@@ -155,6 +165,42 @@ flowchart TD
 
     style B fill:#d1fae5,stroke:#059669,color:#065f46
     style C fill:#fee2e2,stroke:#dc2626,color:#991b1b
+```
+
+### Example: Up() and Down() Execution Flow
+
+```mermaid
+flowchart TD
+    A["Create Migration"] --> B["UP() Method"]
+    B --> C["Apply Changes to Database"]
+    C --> D["Unique Index Created"]
+    D --> E["Database Updated"]
+
+    E --> F["Rollback Migration"]
+    F --> G["DOWN() Method"]
+    G --> H["Undo Database Changes"]
+    H --> I["Unique Index Removed"]
+    I --> J["Previous Database State"]
+
+    style B fill:#d1fae5,stroke:#059669,color:#065f46
+    style G fill:#fee2e2,stroke:#dc2626,color:#991b1b
+```
+
+### Difference Between Up() and Down()
+
+| Up() Method | Down() Method |
+|---|---|
+| Applies changes | Reverses changes |
+| Creates an index | Drops an index |
+| Adds a column | Removes a column |
+| Adds a constraint | Removes a constraint |
+
+**Remember:**
+- `Up()` = Apply changes.
+- `Down()` = Undo changes.
+
+**Note:** EF Core automatically generates both methods when we execute the `Add-Migration` command.
+
 
 ## .NET CLI Alternative
 
