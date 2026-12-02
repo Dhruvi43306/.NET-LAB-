@@ -52,11 +52,11 @@ Imagine a database without constraints. For ex. Suppose a college application st
 
 | Constraint Type | Purpose | Fluent API Example |
 | --- | --- | --- |
-| *Primary Key* | Uniquely identifies each row; never null. | modelBuilder.Entity<User>().HasKey(u => u.Id); |
-| *Foreign Key* | Links tables and prevents orphaned child rows. | entity.HasOne(o => o.User).WithMany(u => u.Orders).HasForeignKey(o => o.UserId); |
-| *Unique* | Prevents duplicate values in non-PK columns. | entity.HasIndex(u => u.Email).IsUnique(); |
-| *Not Null* | Ensures mandatory fields always contain data. | entity.Property(u => u.Username).IsRequired(); |
-| *Check* | Enforces custom SQL boolean expressions. | entity.ToTable(t => t.HasCheckConstraint("CK_Price", "[Price] >= 0")); |
+| *Primary Key* | Uniquely identifies each row;(uniqe + Not Null). | modelBuilder.Entity<User>().HasKey(u => u.Id); |
+| *Foreign Key* | Connect the Relation between table. | entity.HasOne(o => o.User).WithMany(u => u.Orders).HasForeignKey(o => o.UserId); |
+| *Unique* | Prevents duplicate values in non-PK columns.Unique + Nullable  | entity.HasIndex(u => u.Email).IsUnique(); |
+| *Not Null* | Does not allow empty (NULL) values. | entity.Property(u => u.Username).IsRequired(); |
+| *Check* | Allows only values that match a given condition. | entity.ToTable(t => t.HasCheckConstraint("CK_Price", "[Price] >= 0")); |
 ---
 ---
 ## 5.  C# Code
@@ -113,6 +113,15 @@ public class CourseHubDbContext : DbContext
             .ToTable(table => table.HasCheckConstraint(
                 "CK_Submissions_Status",
                 "[Status] IN ('Submitted', 'Graded', 'Late')"));
+
+    // Composite uniqe index
+        modelBuilder.Entity<Submission>()
+                .HasIndex(x => new
+    {
+        x.StudentId,
+        x.AssignmentId
+    })
+    .IsUnique();
                
 }
 ```
