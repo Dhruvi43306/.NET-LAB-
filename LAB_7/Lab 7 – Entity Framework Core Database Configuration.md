@@ -166,22 +166,6 @@ flowchart TD
     style B fill:#d1fae5,stroke:#059669,color:#065f46
     style C fill:#fee2e2,stroke:#dc2626,color:#991b1b
 ```
-
-```
-
-### Difference Between Up() and Down()
-
-| Up() Method | Down() Method |
-|---|---|
-| Applies changes | Reverses changes |
-| Creates an index | Drops an index |
-| Adds a column | Removes a column |
-| Adds a constraint | Removes a constraint |
-
-**Remember:**
-- `Up()` = Apply changes.
-- `Down()` = Undo changes.
-
 **Note:** EF Core automatically generates both methods when we execute the `Add-Migration` command.
 
 
