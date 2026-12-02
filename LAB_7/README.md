@@ -48,26 +48,6 @@ Imagine a database without constraints. For ex. Suppose a college application st
 - With a unique key rule, the database rejects the duplicate.
 ---
 
-```mermaid
-flowchart TD
-    App[C# Application Code] -->|SaveChanges| EF[EF Core Model & Migrations]
-    DirectSQL[Direct SQL / External Services] --> DB[(Database)]
-    
-    EF -->|Generates DDL| DB
-    
-    subgraph DB [Database Layer Constraints]
-        PK[Primary Key: Uniqueness & Identity]
-        FK[Foreign Key: Referential Integrity]
-        UQ[Unique Index: No Duplicate Business Keys]
-        CK[Check Constraint: Value/Range Validation]
-        NN[Required / Not Null: Mandatory Fields]
-    end
-    
-    DB -->|Rejects Invalid Data| Err[DbUpdateException / SQL Error]
-```
-
-
----
 ### Common EF Core Constraints & Configuration
 
 | Constraint Type | Purpose | Fluent API Example |
