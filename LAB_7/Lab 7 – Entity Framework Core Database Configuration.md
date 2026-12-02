@@ -59,6 +59,8 @@ Imagine a database without constraints. For ex. Suppose a college application st
 | *Check* | Allows only values that match a given condition. | entity.ToTable(t => t.HasCheckConstraint("CK_Price", "[Price] >= 0")); |
 ---
 ---
+
+
 ## 5.  C# Code
 
 - Open the existing `CourseHubDbContext.cs` file. 
@@ -102,6 +104,11 @@ public class CourseHubDbContext : DbContext
             .Property(x => x.MaxMarks)
             .HasDefaultValue(100);
 
+        //Default value for CurruntDate
+        modelBuilder.Entity<User>()
+            .Property(x => x.CreatedAt)
+            .HasDefaultValueSql("GETDATE()");
+
         // Check constraint: Credits must be between 1 and 6
         modelBuilder.Entity<Course>()
             .ToTable(table => table.HasCheckConstraint(
@@ -125,6 +132,8 @@ public class CourseHubDbContext : DbContext
                
 }
 ```
+HasDefaultValue() → You directly provide the default value.
+HasDefaultValueSql() → You provide an SQL expression that the database executes to generate the default value
 ---
 ## 6. Migrations
 
