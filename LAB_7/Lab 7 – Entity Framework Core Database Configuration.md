@@ -48,7 +48,7 @@ Imagine a database without constraints. For ex. Suppose a college application st
 - With a unique key rule, the database rejects the duplicate.
 ---
 
-### Common EF Core Constraints & Configuration
+### 4 Common EF Core Constraints & Configuration
 
 | Constraint Type | Purpose | Fluent API Example |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Imagine a database without constraints. For ex. Suppose a college application st
 | *Check* | Enforces custom SQL boolean expressions. | entity.ToTable(t => t.HasCheckConstraint("CK_Price", "[Price] >= 0")); |
 ---
 ---
-## 1.3  C# Code
+## 5.  C# Code
 
 - Open the existing `CourseHubDbContext.cs` file. 
 - Inside the existing `OnModelCreating(ModelBuilder modelBuilder)` method, add the following configuration.
@@ -68,6 +68,7 @@ Imagine a database without constraints. For ex. Suppose a college application st
 ```csharp
 using Microsoft.EntityFrameworkCore;
 //Declares the database context class for the CourseHub application.
+//DbContext is already provided by EF Core Because EF Core already provides database-related functionality inside DbContext.
 public class CourseHubDbContext : DbContext
 {
     //Receives the database configuration options and passes them to the parent `DbContext` class.
@@ -116,7 +117,7 @@ public class CourseHubDbContext : DbContext
 }
 ```
 ---
-## Migrations
+## 6. Migrations
 
 ### What Is a Migration?
 
